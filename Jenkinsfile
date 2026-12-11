@@ -7,7 +7,11 @@
 //   for standalone targets in this version; the editor script switches to Mono if needed.
 // - BuildPipeline.BuildPlayer returns a string here, not a BuildReport. The editor
 //   script handles this; harmless errors logged under -nographics do not fail the build.
-// - Agent image modules (UNITY_INSTALLS): 2017.4.40f1:6e14067f8a9a:windows-mono,webgl
+// - Agent image modules (UNITY_INSTALLS): 2017.4.40f1:6e14067f8a9a:android
+//   Android also needs an Android SDK (platform and build-tools for API 24 to 28) and JDK 8
+//   on the agent, with ANDROID_SDK_ROOT and JAVA_HOME set. The agent image has neither
+//   the android module nor the SDK yet, so the Android cell fails until jenkins-images
+//   adds them.
 // - This project bundles the Vuforia 6 package in Assets/Vuforia, so the agent must NOT
 //   have the Vuforia module installed (its built-in Vuforia 7 DLLs clash with the package).
 def buildDir(String target, String buildType) {
@@ -39,9 +43,13 @@ pipeline {
       matrix {
         axes {
           axis {
-            // Unity -buildTarget names. Remove the platforms this project doesn't ship.
+            // Unity -buildTarget names.
+            // Android only: Vuforia AR runs on the phone; Linux and WebGL players can't
+            // use the camera tracking.
+            // The Android cell needs the android module and an Android SDK and JDK 8 on
+            // the agent, which the agent image doesn't have yet (see the header).
             name 'TARGET'
-            values 'Linux64', 'Win64', 'WebGL'
+            values 'Android'
           }
           axis {
             // Add 'Development' to also build development players
